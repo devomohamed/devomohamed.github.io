@@ -73,7 +73,7 @@
         font-family: "Outfit", system-ui, sans-serif;
         font-size: 1.05rem;
         line-height: 1.6;
-        overflow-x: hidden;
+        overflow-x: clip;
       }
       ::selection { background: var(--sun); color: #221c15; }
       h1, h2, h3, .display { font-family: "Bricolage Grotesque", "Outfit", sans-serif; line-height: 1.08; margin: 0; }
@@ -81,7 +81,7 @@
       a { color: inherit; }
       img, svg { display: block; }
       .wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
-      section { padding: 5.5rem 0; position: relative; }
+      section { padding: 5.5rem 0; position: relative; scroll-margin-top: 5.25rem; }
 
       /* ---------- decorative dots ---------- */
       .dots {
@@ -98,6 +98,29 @@
         background: var(--nav-bg);
         backdrop-filter: blur(10px);
         border-bottom: 2px solid var(--line);
+        transition: box-shadow .25s ease;
+      }
+      header.scrolled { box-shadow: 0 6px 0 rgba(34, 28, 21, .14); }
+
+      /* ---------- scroll-to-top button ---------- */
+      .scroll-top {
+        position: fixed; z-index: 80;
+        inset-inline-end: 1.25rem;
+        bottom: calc(1.25rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        width: 52px; height: 52px; border-radius: 16px;
+        border: 2.5px solid var(--line); background: var(--coral); color: #fff;
+        box-shadow: var(--shadow-sm); cursor: pointer;
+        display: grid; place-items: center;
+        transition: transform .15s ease, box-shadow .15s ease;
+      }
+      .scroll-top[hidden] { display: none; }
+      .scroll-top.show { animation: scrollTopIn .3s cubic-bezier(.22,1,.36,1) both; }
+      @keyframes scrollTopIn { from { opacity: 0; transform: translateY(14px) rotate(4deg); } to { opacity: 1; transform: none; } }
+      .scroll-top:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--line); }
+      .scroll-top:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--line); }
+      .scroll-top:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+      @media (max-width: 640px) {
+        .scroll-top { inset-inline-end: 1rem; width: 48px; height: 48px; border-radius: 14px; }
       }
       .nav { display: flex; align-items: center; gap: 1rem; padding: .65rem 0; }
       .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 1.15rem; }
@@ -765,6 +788,10 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+    <button class="scroll-top" id="scrollTopBtn" type="button" aria-label="Back to top" title="Back to top" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+
     <script>
       (function () {
         var root = document.documentElement;
@@ -842,6 +869,26 @@
         } else {
           revealEls.forEach(function (el) { el.classList.add('in'); });
         }
+
+        /* sticky header shadow + scroll-to-top button */
+        var headerEl = document.querySelector('header');
+        var scrollTopBtn = document.getElementById('scrollTopBtn');
+        var scrollTicking = false;
+        function onScroll() {
+          var y = window.scrollY || window.pageYOffset;
+          headerEl.classList.toggle('scrolled', y > 8);
+          var showBtn = y > 500;
+          if (showBtn && scrollTopBtn.hidden) { scrollTopBtn.hidden = false; scrollTopBtn.classList.add('show'); }
+          if (!showBtn && !scrollTopBtn.hidden) { scrollTopBtn.hidden = true; scrollTopBtn.classList.remove('show'); }
+          scrollTicking = false;
+        }
+        window.addEventListener('scroll', function () {
+          if (!scrollTicking) { scrollTicking = true; window.requestAnimationFrame(onScroll); }
+        }, { passive: true });
+        onScroll();
+        scrollTopBtn.addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
 
         /* project filter */
         var filterBtns = document.querySelectorAll('.filter-btn');
