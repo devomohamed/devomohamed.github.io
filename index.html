@@ -1074,7 +1074,7 @@
     "msgPh": "Tell me what you'd like to discuss…",
     "openDraft": "Open email draft",
     "formHelper": "Opens your email app with a draft addressed to mohammedsabry633@gmail.com — nothing is sent from this page.",
-    "footerCopy": "© 2026 Mohamed Sabry — Senior Frontend Developer (Angular)",
+    "footerCopy": "© {year} Mohamed Sabry — Senior Frontend Developer (Angular)",
     "footerBuilt": "Designed & built with HTML, CSS & JavaScript",
     "backToTop": "Back to top",
     "toastMissing": "Add your name and a message first.",
@@ -1217,7 +1217,7 @@
     "msgPh": "أخبرني بما تريد مناقشته…",
     "openDraft": "فتح مسودة بريد",
     "formHelper": "يفتح تطبيق البريد لديك بمسودة موجهة إلى ⁦mohammedsabry633@gmail.com⁩ — لا يُرسل أي شيء من هذه الصفحة.",
-    "footerCopy": "© 2026 Mohamed Sabry — مطوّر واجهات أمامية أول (Angular)",
+    "footerCopy": "© {year} Mohamed Sabry — مطوّر واجهات أمامية أول (Angular)",
     "footerBuilt": "صُمم وبُني باستخدام HTML وCSS وJavaScript",
     "backToTop": "العودة للأعلى",
     "toastMissing": "أضف اسمك ورسالتك أولاً.",
@@ -1252,7 +1252,7 @@
           root.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
           document.title = t('docTitle');
           document.querySelectorAll('[data-i18n]').forEach(function (el) {
-            el.textContent = t(el.getAttribute('data-i18n'));
+            el.textContent = t(el.getAttribute('data-i18n')).replace('{year}', new Date().getFullYear());
           });
           document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
             el.innerHTML = t(el.getAttribute('data-i18n-html'));
